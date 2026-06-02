@@ -1,0 +1,20 @@
+[package]
+name = "lumen-projection"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+lumen-core.workspace = true
+wgpu.workspace = true
+winit.workspace = true
+glyphon.workspace = true
+image.workspace = true
+bytemuck.workspace = true
+pollster.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+log.workspace = true
+env_logger.workspace = true

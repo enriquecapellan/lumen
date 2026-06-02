@@ -1,0 +1,7 @@
+# Make Cargo's dependency resolver MSRV-aware: prefer the newest dependency
+# versions whose `rust-version` is satisfied by the toolchain in use, falling
+# back to newer-but-incompatible only when nothing else satisfies constraints.
+# Without this, Cargo grabs the latest `image`/etc. which now require Rust 1.88+
+# and won't compile on the Homebrew 1.85 toolchain.
+[resolver]
+incompatible-rust-versions = "fallback"

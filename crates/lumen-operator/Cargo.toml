@@ -1,0 +1,19 @@
+# The Dioxus desktop control UI. It runs as its own process (webview on tao) and
+# spawns + drives the lumen-projection child over a stdin pipe — see the plan for
+# why the two windows can't share one process/event loop on macOS.
+[package]
+name = "lumen-operator"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+lumen-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+dioxus = { version = "0.6", features = ["desktop"] }
+rfd = "0.15"
+base64 = "0.22"
+image.workspace = true

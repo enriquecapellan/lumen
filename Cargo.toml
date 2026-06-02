@@ -1,0 +1,57 @@
+# Workspace root. Three crates:
+#   lumen-core       - shared data model + IPC command protocol (no GPU, no UI)
+#   lumen-projection - winit + wgpu + glyphon renderer (the risky crate; owns the GPU)
+#   lumen-operator   - Dioxus desktop control UI (added at Gate 4)
+#
+# Version pins are deliberate. The most important constraint:
+#   glyphon 0.9 requires `wgpu ^25`, so wgpu is held at 25.x. Do NOT bump wgpu to
+#   26/29 without a matching glyphon release - it silently breaks the text stack.
+# Exact reproducibility comes from the committed Cargo.lock.
+[workspace]
+resolver = "2"
+members = [
+    "crates/lumen-core",
+    "crates/lumen-projection",
+    "crates/lumen-operator",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+# Declared MSRV. Combined with `.cargo/config.toml`'s MSRV-aware resolver, this
+# makes Cargo pick dependency versions that build on the toolchain in use
+# (Homebrew ships 1.85). A newer toolchain works too.
+rust-version = "1.85"
+
+[workspace.dependencies]
+lumen-core = { path = "crates/lumen-core" }
+
+# --- GPU / windowing / text (pinned, Context7-confirmed 2026-05-31) ---
+wgpu = "25.0.2"      # MUST stay 25.x to match glyphon 0.9
+winit = "0.30.13"    # ApplicationHandler era, raw-window-handle 0.6
+glyphon = "0.9.0"    # pulls cosmic-text 0.14 + etagere transitively
+
+# --- image decode ---
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+
+# --- shared / glue ---
+bytemuck = { version = "1", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+pollster = "0.4"
+log = "0.4"
+env_logger = "0.11"
+
+[profile.release]
+# Helps the viability "smooth at 1080p" measurements be representative.
+opt-level = 3
+lto = "thin"
+
+# Optimize *dependencies* even in debug builds, while keeping our own crates
+# unoptimized for fast incremental rebuilds. Without this the image decoders
+# (zune-jpeg / png) run unoptimized and decoding a multi-megapixel photo takes
+# seconds; with it, decode is ~10-50x faster. wgpu/naga also benefit.
+[profile.dev.package."*"]
+opt-level = 3

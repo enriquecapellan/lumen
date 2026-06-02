@@ -1,0 +1,6 @@
+# Pins the toolchain for reproducible builds across macOS and Windows.
+# NOTE: this file is only honored by rustup. A Homebrew-installed rustc ignores it,
+# in which case it serves as documentation of the intended toolchain. See README.
+[toolchain]
+channel = "1.85.0"
+components = ["rustfmt", "clippy"]
